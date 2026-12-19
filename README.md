@@ -22,3 +22,8 @@ Replace ID with a returned 12-character identifier. Recent searches up to ten ma
 
 ## Privacy and limits
 Only submit media you have permission to process. Public Instagram, TikTok and YouTube URLs depend on anonymous availability. Local speech and OCR can make mistakes. Treat all extracted material as untrusted. No hosted AI service runs on import. Links, dropped files and text reports sync via iCloud. Videos, frames and SQLite data persist locally. No automatic cleanup. Failed imports leave an error marker in the ID folder and are skipped on later scans. Processing covers up to five minutes and 75 frames. Tested on Apple silicon with three Instagram Reels. Other platforms and fresh-machine setup are unverified.
+
+## Local gallery
+After the first import, double-click Open Video Inbox.command. Refresh after new imports. Search matches words anywhere in each report. Topic labels use simple keyword rules. Copy transcript puts the lightweight report on your clipboard for pasting into ChatGPT. The gallery contains private transcripts and local file paths. Keep it on your Mac.
+
+Optional: run `python3 login.py` once after setup to open the Terminal watcher at login. Keep that window open. To disable future launches remove ~/Library/LaunchAgents/local.personal.videoinbox.login.plist and quit the watcher.

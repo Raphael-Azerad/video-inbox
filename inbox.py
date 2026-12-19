@@ -162,6 +162,9 @@ def ingest(src):
             "insert into clips values(?,?,?,?,?)", (key, start, head, light, standard)
         )
         db.commit()
+        from gallery import render
+
+        render(db)
         print(key, elapsed, time.time() - start, flush=True)
     except Exception as e:
         (d / "error").write_text(
@@ -201,7 +204,10 @@ if len(sys.argv) > 1 and sys.argv[1] != "add":
         print(row[{"all": 0, "recent": 0, "light": 1, "standard": 2}[sys.argv[1]]])
 else:
     lock = open("lock", "w")
-    fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        sys.exit(0)
     if len(sys.argv) > 1:
         for x in sys.argv[2:]:
             if x.startswith("https://"):
