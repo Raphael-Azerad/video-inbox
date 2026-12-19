@@ -1,6 +1,8 @@
+import json
+import re
+import time
 from html import escape
 from pathlib import Path
-import json, time, re
 
 
 def render(db):
@@ -25,11 +27,13 @@ def render(db):
         )
         cat = (
             "Coding"
-            if re.search("vibe coding|engineering team|build software", speech, re.I)
+            if re.search(
+                "vibe coding|engineering team|build software", speech, re.IGNORECASE
+            )
             else "AI tools"
-            if re.search(r"\b(ai|agent|claude|chatgpt)\b", speech, re.I)
+            if re.search(r"\b(ai|agent|claude|chatgpt)\b", speech, re.IGNORECASE)
             else "Apps"
-            if re.search("messages|spotify|app ", speech, re.I)
+            if re.search("messages|spotify|app ", speech, re.IGNORECASE)
             else "Other"
         )
         cards.append(f'''<article data-tag="{cat}"><a href="{video.as_uri() if video.is_absolute() else video.resolve().as_uri()}"><img loading="lazy" src="{(Path(key) / "001.jpg").resolve().as_uri()}" alt="Play original"><b>▶ Play</b></a>
@@ -42,7 +46,7 @@ def render(db):
 <small>LOCAL LIBRARY　 /　 <span id=count></span></small><h1>Video Inbox</h1>
 <input type=search placeholder="Search speech, creators or on-screen text"><select><option>All topics<option>Coding<option>AI tools<option>Apps<option>Other</select><main>"""
         + "".join(cards)
-        + """</main>
+        + r"""</main>
 <script>
 const q=document.querySelector('input'),s=document.querySelector('select'),cards=[...document.querySelectorAll('article')];
 function filter(){let n=0;for(const c of cards){c.hidden=(s.selectedIndex>0&&s.value!==c.dataset.tag)||!q.value.toLowerCase().trim().split(/\s+/).every(w=>c.textContent.toLowerCase().includes(w));if(!c.hidden)n++}document.querySelector('#count').textContent=n+' SAVED'}

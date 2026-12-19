@@ -1,10 +1,22 @@
+import fcntl
+import hashlib
+import json
+import os
+import re
+import shutil
+import sqlite3
+import subprocess as sp
+import sys
+import time
+import urllib.parse as u
 from pathlib import Path as P
-import os, sys, sqlite3, subprocess as sp, re, hashlib, json, time, shutil, fcntl, urllib.parse as u
 
 os.umask(0o077)
 root = P(__file__).resolve().parent
 os.chdir(root)
-os.environ["PATH"] = str(P.home() / ".local/bin") + ":/usr/bin:/bin"
+os.environ["PATH"] = (
+    str(P.home() / ".local/bin") + ":/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"
+)
 cloud = P.home() / "Library/Mobile Documents"
 box = cloud / "com~apple~CloudDocs/Video Inbox"
 db = sqlite3.connect("index.db")
@@ -203,26 +215,30 @@ if len(sys.argv) > 1 and sys.argv[1] != "add":
     ):
         print(row[{"all": 0, "recent": 0, "light": 1, "standard": 2}[sys.argv[1]]])
 else:
-    lock = open("lock", "w")
-    try:
-        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-    except BlockingIOError:
-        sys.exit(0)
-    if len(sys.argv) > 1:
-        for x in sys.argv[2:]:
-            if x.startswith("https://"):
-                links(x)
-            else:
-                ingest(P(x))
-    else:
-        for f in list((box / "Drop").iterdir()) + [
-            cloud / "iCloud~is~workflow~my~workflows/Documents/VideoInbox.txt",
-            cloud / "com~apple~CloudDocs/Shortcuts/VideoInbox.txt",
-            cloud / "com~apple~CloudDocs/VideoInbox.txt",
-        ]:
-            if f.is_symlink() or not f.is_file() or time.time() - f.stat().st_mtime < 5:
-                continue
-            if f.suffix.lower() == ".txt":
-                links(f.read_text(errors="replace"))
-            elif f.suffix.lower() in [".mp4", ".mov", ".m4v", ".webm"]:
-                ingest(f)
+    with open("lock", "w") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            sys.exit(0)
+        if len(sys.argv) > 1:
+            for x in sys.argv[2:]:
+                if x.startswith("https://"):
+                    links(x)
+                else:
+                    ingest(P(x))
+        else:
+            for f in list((box / "Drop").iterdir()) + [
+                cloud / "iCloud~is~workflow~my~workflows/Documents/VideoInbox.txt",
+                cloud / "com~apple~CloudDocs/Shortcuts/VideoInbox.txt",
+                cloud / "com~apple~CloudDocs/VideoInbox.txt",
+            ]:
+                if (
+                    f.is_symlink()
+                    or not f.is_file()
+                    or time.time() - f.stat().st_mtime < 5
+                ):
+                    continue
+                if f.suffix.lower() == ".txt":
+                    links(f.read_text(errors="replace"))
+                elif f.suffix.lower() in [".mp4", ".mov", ".m4v", ".webm"]:
+                    ingest(f)
