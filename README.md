@@ -59,3 +59,5 @@ Run `python3 login.py` once from the repository after setup. This launches a Ter
 ## Development
 
 Run `python3 -m unittest -v` for offline tests in temporary folders. Run `bash -n setup.sh` to check shell syntax. Keep sample data synthetic and omit personal media, local paths and credentials from issues and patches.
+
+Known limitation: Swift warns that usesCPUOnly is deprecated. OCR worked during initial Reel tests, but repeat smoke tests stalled on this Mac. The importer times out after six minutes per subprocess.
